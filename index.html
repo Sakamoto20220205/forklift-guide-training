@@ -701,7 +701,8 @@ body.splitpad .pgrp .lev .k{min-height:calc(40px * var(--padk,1))}
 .pgrp .k.wide{grid-column:1/-1}
 /* 合図パネルを小さく */
 .signal{position:relative}
-.sigmin{position:absolute;top:4px;right:6px;z-index:2;background:rgba(20,24,26,.7);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:2px 10px;font-size:calc(11.5px * var(--ts,1));line-height:1.6}
+/* v57：body にも同じ名前の印（sigmin＝合図パネルを小さく）が付くので、ボタンだけに効くようにした（以前は body 全体が丸い枠になっていた） */
+button.sigmin{position:absolute;top:4px;right:6px;z-index:2;background:rgba(20,24,26,.7);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:2px 10px;font-size:calc(11.5px * var(--ts,1));line-height:1.6}
 body.sigmin .signal .sigSub,body.sigmin #tutBtns,body.sigmin #examBtns,body.sigmin .signal .voice{display:none!important}
 body.sigmin .signal{padding-top:4px;padding-bottom:4px}
 .padsides{display:flex;flex-wrap:wrap;gap:6px 10px}
@@ -914,7 +915,7 @@ body:not(.pscroll) .stage,body:not(.pscroll) .controls,body:not(.pscroll) .signa
     <div class="tmrow three"><button class="tm s" id="tmRec" type="button">図鑑・コレクション</button><button class="tm s" id="tmMan" type="button">📖 マニュアル</button><button class="tm s" id="tmSet" type="button">⚙ 設定</button></div>
     <button class="tdl" id="tmDl" type="button" hidden>⬇ PC用ファイルをダウンロード<small>ネットにつながらないPCでも使えます</small></button>
   </nav>
-  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.56</div>
+  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.57</div>
 </div>
 
 
@@ -1110,7 +1111,7 @@ body:not(.pscroll) .stage,body:not(.pscroll) .controls,body:not(.pscroll) .signa
       <label><input type="checkbox" id="optAssist" checked> AI誘導員の補助（運転者モード）</label>
       <label><input type="checkbox" id="optSnd" checked> 効果音・笛の音</label>
     </div>
-    <p class="hint">バージョン：Ver.56</p>
+    <p class="hint">バージョン：Ver.57</p>
     <p class="hint">設定はこの端末に保存され、次に開いたときも使われます。チュートリアルでは、補助表示・爪の高さ・フォークの倒れの表示・AI誘導員の補助は練習用の設定になります。</p>
     <div class="row startbar"><button class="go" id="setDone" type="button">OK</button></div>
   </div>
