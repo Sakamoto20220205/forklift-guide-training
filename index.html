@@ -712,6 +712,10 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
 .k.pbk{font-size:calc(11.5px * var(--ts,1));letter-spacing:-.03em}
 @media (orientation:landscape){.fs .realpanel .r-c{grid-area:2/1/3/3}.fs .realpanel .r-pk{grid-area:2/3;justify-self:start;width:76px}}
 
+/* v54：スマホで、説明の画面（.sheet）が画面の右にはみ出していた（width:100% に左右の余白が足されていた）。はみ出しをなくす */
+.sheet{box-sizing:border-box}
+.overlay{overflow-x:hidden}
+@supports (overflow:clip){html{overflow-x:clip}}
 /* v54：スマホ縦画面の操作盤（走行ボタンを小さく、フォーク操作を押しやすく。入りきらないときは詰める） */
 @media (max-width:760px) and (orientation:portrait){
   body:not(.fs) .pedal{grid-template-rows:40px 40px 34px 52px;gap:5px}
@@ -907,7 +911,7 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
     <div class="tmrow three"><button class="tm s" id="tmRec" type="button">図鑑・コレクション</button><button class="tm s" id="tmMan" type="button">📖 マニュアル</button><button class="tm s" id="tmSet" type="button">⚙ 設定</button></div>
     <button class="tdl" id="tmDl" type="button" hidden>⬇ PC用ファイルをダウンロード<small>ネットにつながらないPCでも使えます</small></button>
   </nav>
-  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.54</div>
+  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.55</div>
 </div>
 
 
@@ -1103,7 +1107,7 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
       <label><input type="checkbox" id="optAssist" checked> AI誘導員の補助（運転者モード）</label>
       <label><input type="checkbox" id="optSnd" checked> 効果音・笛の音</label>
     </div>
-    <p class="hint">バージョン：Ver.54</p>
+    <p class="hint">バージョン：Ver.55</p>
     <p class="hint">設定はこの端末に保存され、次に開いたときも使われます。チュートリアルでは、補助表示・爪の高さ・フォークの倒れの表示・AI誘導員の補助は練習用の設定になります。</p>
     <div class="row startbar"><button class="go" id="setDone" type="button">OK</button></div>
   </div>
