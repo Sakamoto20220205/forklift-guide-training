@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1分クイズ｜見えない位置</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#1b2840;--sub:#5a6680;--line:#d6dce6;--navy:#1f3a68;--navy2:#2f5597;--blind:#e2572b;--ok:#1d7a4a;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 10px;border-bottom:2px solid var(--navy)}
+header b{color:var(--navy);font-size:17px}
+#prog{font-size:13px;color:var(--sub);white-space:nowrap}
+main{flex:1;padding:12px 0}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h1{font-size:24px;line-height:1.4;margin:6px 0 10px;color:var(--navy)}
+h2{font-size:18px;line-height:1.5;margin:0 0 4px}
+.scene{display:inline-block;background:var(--navy);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 10px;margin-bottom:6px}
+.q{color:var(--sub);font-size:15px;margin:0 0 8px}
+svg{display:block;width:100%;height:auto;background:#fafbfc;border:1px solid var(--line);border-radius:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.person{cursor:pointer}
+.person circle.body{fill:#fff;stroke:var(--navy);stroke-width:2.5}
+.person text{pointer-events:none}
+.person .lt{font-weight:800;font-size:15px;fill:var(--navy)}
+.person.sel circle.body{fill:var(--navy)}
+.person.sel .lt{fill:#fff}
+.person .tag{display:none}
+.revealed .person{cursor:default}
+.revealed .person.hit .tag{display:block}
+.blind{fill:var(--blind);fill-opacity:.28;stroke:var(--blind);stroke-width:1.5;stroke-dasharray:4 3;opacity:0;transition:opacity .35s}
+.revealed .blind{opacity:1}
+.ring{fill:none;stroke:var(--blind);stroke-width:3;opacity:0}
+.revealed .hit .ring{opacity:1}
+.surp{display:none}
+.revealed .person.miss .surp{display:block}
+.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
+.exp{margin-top:10px;background:#fff6f1;border:1px solid #f4c9b6;border-radius:12px;padding:10px 12px;font-size:15px}
+.exp b{color:var(--blind)}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button,.btn{flex:1;min-width:140px;font:inherit;font-weight:700;font-size:17px;padding:14px 16px;border-radius:12px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;text-align:center;text-decoration:none;display:inline-block}
+button.sub,.btn.sub{background:#fff;color:var(--navy)}
+button:disabled{opacity:.45;cursor:default}
+.big{font-size:56px;font-weight:800;color:var(--blind);line-height:1.1;text-align:center;margin:4px 0}
+.biglabel{text-align:center;color:var(--sub);font-weight:700}
+.msg{font-size:16px;margin:12px 0}
+.vet{background:#eef2f8;border-radius:12px;padding:10px 12px;font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.note{font-size:12px;color:var(--sub);margin-top:10px}
+footer{font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--line);padding-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>1分クイズ：見えない位置</b><span id="prog"></span></header>
+<main>
+
+<section class="screen" id="s-start">
+  <div class="card">
+    <h1>運転席から見えない位置を当ててください</h1>
+    <p>全4問・約1分。<br>フォークリフトのまわりに立つ6人のうち、<b>見えない人（ぶつかる人）</b>を選びます。</p>
+    <div class="btns"><button id="start">はじめる</button></div>
+    <p class="note">図は完全に正確な死角ではなく、考え方を知るための図です。</p>
+  </div>
+</section>
+
+<section class="screen" id="s-q" hidden>
+  <span class="scene" id="scene"></span>
+  <h2 id="title"></h2>
+  <p class="q" id="ask"></p>
+  <svg id="stage" viewBox="0 0 360 420" role="img" aria-label="上から見たフォークリフトとまわりの6人"></svg>
+  <div class="legend" id="legend"><span><i style="background:#1f3a68"></i>選んだ人</span><span id="lg2" hidden><i style="background:#e2572b;opacity:.5"></i>見えない（ぶつかる）範囲</span></div>
+  <p class="hint" id="hint">人を押して選びます（何人でも）。もう一度押すと外れます。</p>
+  <div class="exp" id="exp" hidden></div>
+  <div class="btns">
+    <button id="reveal">答えを見る</button>
+    <button id="next" hidden>次へ</button>
+  </div>
+</section>
+
+<section class="screen" id="s-end" hidden>
+  <div class="card">
+    <p class="biglabel">意外だった位置</p>
+    <div class="big"><span id="surp">0</span><span style="font-size:24px">か所</span></div>
+    <p class="msg"><b>現場では、この位置に立たないこと。迷ったら運転者と目を合わせてから動く。</b></p>
+    <div class="vet">ベテランの方へ：あなたの現場の「危ない位置」で、次の問題を作りませんか？</div>
+    <div class="btns">
+      <button class="sub" id="again">もう一度</button>
+      <a class="btn" href="./index.html">体験版で立ち位置を試す</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>学習用の補助教材です。実際の運転・誘導には技能講習・特別教育などの修了が必要です。<br>© 合同会社アップテック　<span style="opacity:.7">1分クイズ Ver.1</span></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+// 運転者の目の位置（上から見た図。フォークリフトは上向き＝前）
+var EYE=[180,240];
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+// 目から点を通る線を、画面の上の端（y=0）まで延ばした点
+function toTop(p){var dx=p[0]-EYE[0],dy=p[1]-EYE[1];var t=(0-EYE[1])/dy;return [EYE[0]+dx*t,0];}
+function pts(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');}
+
+// ---- 4つの場面 ----
+var LOAD=[[138,96],[222,96],[222,172],[138,172]]; // 高い荷物（上から見た四角）
+var POSTL=[[154,180],[164,180]], POSTR=[[196,180],[206,180]]; // マストの柱
+var Q=[
+ {scene:'場面1',title:'高い荷物を積んで前進',ask:'運転席から見えない人を、すべて選んでください。',
+  extra:'load',arrow:'up',
+  blind:[[ [138,172],[222,172], toTop([222,172]), toTop([138,172]) ]],
+  people:{A:[180,70],B:[72,128],C:[300,118],D:[52,268],E:[306,282],F:[246,96]},
+  hit:['A','F'],
+  exp:'<b>荷物が高いと、前はほとんど見えません。</b>荷物の向こうは、遠くほど広く隠れます。バックで運ぶか、誘導員が横から合図します。'},
+ {scene:'場面2',title:'マスト（荷物を上げ下げする柱）の陰',ask:'運転席から見えない人を、すべて選んでください。',
+  extra:'posts',arrow:'up',
+  blind:[[POSTL[0],POSTL[1],toTop(POSTL[1]),toTop(POSTL[0])],[POSTR[0],POSTR[1],toTop(POSTR[1]),toTop(POSTR[0])]],
+  people:{A:[121,58],B:[239,58],C:[180,64],D:[44,150],E:[318,160],F:[292,330]},
+  hit:['A','B'],
+  exp:'<b>柱の陰は細く見えても、離れるほど広がり、人がすっぽり隠れます。</b>真正面（柱と柱の間）は見えています。'},
+ {scene:'場面3',title:'後進（バック）するとき',ask:'振り返っても見えない人を、すべて選んでください。（小さい人＝しゃがんでいる人）',
+  extra:'back',arrow:'down',
+  blind:[[ [148,318],[212,318],[234,380],[126,380] ]],
+  people:{A:[180,344],B:[214,364],C:[180,400],D:[94,336],E:[292,300],F:[58,384]},
+  crouch:['A','B','F'],
+  hit:['A','B'],
+  exp:'<b>車体の真後ろの近く・低い位置は、振り返っても車体の陰になります。</b>後ろでしゃがんでいる人は見えません。'},
+ {scene:'場面4',title:'左に曲がるとき',ask:'車体がぶつかる（巻き込まれる）人を、すべて選んでください。',
+  extra:'turn',arrow:'left',
+  blind:[[ [212,262],[246,262],[276,292],[282,330],[262,352],[226,344],[212,318] ]],
+  people:{A:[256,302],B:[248,338],C:[88,240],D:[180,52],E:[322,214],F:[118,340]},
+  hit:['A','B'],
+  exp:'<b>フォークリフトは後ろのタイヤで曲がるので、左に曲がるとお尻（後ろ）が右へ大きく振れます。</b>曲がる方向と反対側に立っていても、ぶつかります。'}
+];
+
+var stage=document.getElementById('stage');
+var qi=0, sel={}, surprised=0, revealed=false;
+function show(id){['s-start','s-q','s-end'].forEach(function(s){document.getElementById(s).hidden=(s!==id);});window.scrollTo(0,0);}
+
+function drawForklift(g,q){
+  // 影の範囲（答えを見るまで見えない）
+  q.blind.forEach(function(b){el('polygon',{points:pts(b),'class':'blind'},g);});
+  // 床の目安の線
+  for(var y=40;y<420;y+=40)el('line',{x1:0,y1:y,x2:360,y2:y,stroke:'#eef1f5','stroke-width':1},g);
+  var rot=q.extra==='turn'?'rotate(-12 180 250)':'';
+  var f=el('g',{transform:rot},g);
+  // ツメ
+  el('rect',{x:156,y:120,width:8,height:58,rx:2,fill:'#7d8799'},f);
+  el('rect',{x:196,y:120,width:8,height:58,rx:2,fill:'#7d8799'},f);
+  // マスト
+  el('rect',{x:150,y:176,width:60,height:6,rx:2,fill:'#9aa3b2'},f);
+  el('rect',{x:POSTL[0][0],y:176,width:10,height:10,rx:2,fill:'#3a4457'},f);
+  el('rect',{x:POSTR[0][0],y:176,width:10,height:10,rx:2,fill:'#3a4457'},f);
+  // 車体・カウンターウェイト（後ろ）
+  el('path',{d:'M146,186 H214 V300 Q214,320 194,320 H166 Q146,320 146,300 Z',fill:'#1f3a68'},f);
+  el('rect',{x:150,y:286,width:60,height:30,rx:10,fill:'#172c50'},f);
+  // タイヤ（前2・後2）
+  [[138,196],[214,196],[138,282],[214,282]].forEach(function(p){el('rect',{x:p[0],y:p[1],width:8,height:24,rx:3,fill:'#2b3446'},f);});
+  // ヘッドガード
+  el('rect',{x:152,y:206,width:56,height:60,rx:4,fill:'none',stroke:'#c7cfdb','stroke-width':2},f);
+  // 座席と目
+  el('rect',{x:166,y:238,width:28,height:20,rx:5,fill:'#9aa3b2'},f);
+  el('circle',{cx:EYE[0],cy:EYE[1],r:6,fill:'#fff',stroke:'#e9b44c','stroke-width':3},f);
+  if(q.extra==='load'){el('rect',{x:LOAD[0][0],y:LOAD[0][1],width:84,height:76,rx:3,fill:'#c9a46c',stroke:'#a9844c','stroke-width':2},f);
+    el('text',{x:180,y:139,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#5b4220'},f).textContent='高い荷物';}
+  // 進む向きの矢印
+  var A={up:'M330,16 l-10,14 h6 v14 h8 v-14 h6 z',down:'M180,414 l-10,-14 h6 v-14 h8 v14 h6 z',left:'M110,250 l14,-10 v6 h20 v8 h-20 v6 z'}[q.arrow];
+  if(q.arrow==='left'){el('path',{d:'M166,186 Q120,150 96,190',fill:'none',stroke:'#2f5597','stroke-width':3,'stroke-dasharray':'6 4'},g);el('path',{d:'M90,180 l4,16 l10,-12 z',fill:'#2f5597'},g);}
+  else el('path',{d:A,fill:'#2f5597',opacity:.85},g);
+  var lab={up:'前進',down:'後進（バック）',left:'左に曲がる'}[q.arrow];
+  var lx={up:342,down:248,left:44}[q.arrow], ly={up:60,down:382,left:166}[q.arrow];
+  el('text',{x:lx,y:ly,'font-size':12,'font-weight':700,fill:'#2f5597','text-anchor':q.arrow==='up'?'end':'start'},g).textContent=lab;
+}
+
+function drawPeople(g,q){
+  Object.keys(q.people).forEach(function(k){
+    var p=q.people[k], small=(q.crouch||[]).indexOf(k)>=0, r=small?11:15;
+    var pg=el('g',{'class':'person'+(q.hit.indexOf(k)>=0?' hit':''),'data-k':k,transform:'translate('+p[0]+','+p[1]+')',tabindex:0,role:'button','aria-label':k+'さん'},g);
+    el('circle',{r:24,fill:'transparent'},pg); // 押しやすくする見えない輪
+    el('circle',{r:r+6,'class':'ring'},pg);
+    el('circle',{r:r,'class':'body'},pg);
+    var t=el('text',{y:5,'text-anchor':'middle','class':'lt'},pg);t.textContent=k;if(small)t.style.fontSize='12px';
+    var tag=el('g',{'class':'tag'},pg);
+    el('rect',{x:-26,y:-r-24,width:52,height:16,rx:4,fill:'#e2572b'},tag);
+    el('text',{x:0,y:-r-12,'text-anchor':'middle','font-size':11,fill:'#fff','font-weight':700},tag).textContent=q.arrow==='left'?'ぶつかる':'見えない';
+    var sp=el('g',{'class':'surp'},pg);
+    el('rect',{x:-20,y:r+4,width:40,height:15,rx:4,fill:'#fff',stroke:'#e2572b'},sp);
+    el('text',{x:0,y:r+15,'text-anchor':'middle','font-size':10,fill:'#e2572b','font-weight':700},sp).textContent='意外';
+    function tog(){if(revealed)return;sel[k]=!sel[k];pg.classList.toggle('sel',!!sel[k]);}
+    pg.addEventListener('click',tog);
+    pg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});
+  });
+}
+
+function loadQ(){
+  var q=Q[qi]; sel={}; revealed=false;
+  document.getElementById('prog').textContent=(qi+1)+' / '+Q.length+' 問';
+  document.getElementById('scene').textContent=q.scene;
+  document.getElementById('title').textContent=q.title;
+  document.getElementById('ask').textContent=q.ask;
+  document.getElementById('exp').hidden=true;
+  document.getElementById('hint').hidden=false;
+  document.getElementById('lg2').hidden=true;
+  document.getElementById('reveal').hidden=false;
+  document.getElementById('next').hidden=true;
+  while(stage.firstChild)stage.removeChild(stage.firstChild);
+  stage.classList.remove('revealed');
+  var g=el('g',{},stage); drawForklift(g,q); drawPeople(g,q);
+  show('s-q');
+}
+
+document.getElementById('reveal').addEventListener('click',function(){
+  var q=Q[qi]; revealed=true; var miss=0;
+  stage.querySelectorAll('.person').forEach(function(pg){
+    var k=pg.getAttribute('data-k'); var truth=q.hit.indexOf(k)>=0; var picked=!!sel[k];
+    if(truth!==picked){pg.classList.add('miss');miss++;}
+  });
+  surprised+=miss;
+  stage.classList.add('revealed');
+  var e=document.getElementById('exp'); e.innerHTML=(miss?'意外だった人：'+miss+'人。':'全部見抜けました。')+'<br>'+q.exp; e.hidden=false;
+  document.getElementById('hint').hidden=true;
+  document.getElementById('lg2').hidden=false;
+  document.getElementById('reveal').hidden=true;
+  var n=document.getElementById('next'); n.hidden=false; n.textContent=qi<Q.length-1?'次へ':'結果を見る'; n.focus();
+});
+document.getElementById('next').addEventListener('click',function(){
+  if(qi<Q.length-1){qi++;loadQ();}
+  else{document.getElementById('surp').textContent=surprised;document.getElementById('prog').textContent='おわり';show('s-end');}
+});
+function start(){qi=0;surprised=0;loadQ();}
+document.getElementById('start').addEventListener('click',start);
+document.getElementById('again').addEventListener('click',function(){document.getElementById('prog').textContent='';show('s-start');});
+})();
+</script>
+</body>
+</html>
