@@ -716,6 +716,9 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
 .sheet{box-sizing:border-box}
 .overlay{overflow-x:hidden}
 @supports (overflow:clip){html{overflow-x:clip}}
+/* v56：ゲーム中はページの引っぱり（上下・左右）でブラウザが動かないように */
+html,body{overscroll-behavior:none}
+body:not(.pscroll) .stage,body:not(.pscroll) .controls,body:not(.pscroll) .signal,body:not(.pscroll) .bar{touch-action:none}
 /* v54：スマホ縦画面の操作盤（走行ボタンを小さく、フォーク操作を押しやすく。入りきらないときは詰める） */
 @media (max-width:760px) and (orientation:portrait){
   body:not(.fs) .pedal{grid-template-rows:40px 40px 34px 52px;gap:5px}
@@ -911,7 +914,7 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
     <div class="tmrow three"><button class="tm s" id="tmRec" type="button">図鑑・コレクション</button><button class="tm s" id="tmMan" type="button">📖 マニュアル</button><button class="tm s" id="tmSet" type="button">⚙ 設定</button></div>
     <button class="tdl" id="tmDl" type="button" hidden>⬇ PC用ファイルをダウンロード<small>ネットにつながらないPCでも使えます</small></button>
   </nav>
-  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.55</div>
+  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.56</div>
 </div>
 
 
@@ -1107,7 +1110,7 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
       <label><input type="checkbox" id="optAssist" checked> AI誘導員の補助（運転者モード）</label>
       <label><input type="checkbox" id="optSnd" checked> 効果音・笛の音</label>
     </div>
-    <p class="hint">バージョン：Ver.55</p>
+    <p class="hint">バージョン：Ver.56</p>
     <p class="hint">設定はこの端末に保存され、次に開いたときも使われます。チュートリアルでは、補助表示・爪の高さ・フォークの倒れの表示・AI誘導員の補助は練習用の設定になります。</p>
     <div class="row startbar"><button class="go" id="setDone" type="button">OK</button></div>
   </div>
@@ -4731,6 +4734,10 @@ document.addEventListener('visibilitychange',()=>{
   else if(G&&!G.paused)keepAwake();
 });
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+// v56：ゲーム中の画面をなぞったとき、ブラウザの「閉じる・戻る」の動き（ページ全体が角の丸いカードに縮む）が起きないように、ページの引っぱりを止める
+// （説明・設定などの画面〔.overlay〕と、縦に入りきらずスクロールにしているとき〔body.pscroll〕は今までどおり動かせる）
+document.addEventListener('touchmove',e=>{if(!G||document.body.classList.contains('pscroll'))return;if(document.querySelector('.overlay:not([hidden])'))return;
+  const t=e.target;if(t&&t.closest&&t.closest('.overlay,select,textarea,input'))return;if(e.cancelable)e.preventDefault();},{passive:false});
 $('btnStart').onclick=startGame;
 /* ---------- タイトル・メニュー ---------- */
 const OVS=['manOv','titleOv','playOv','learnOv','ptsOv','gtipOv','startOv','tutSelOv','setOv','resultOv','recOv','pauseOv','tutOv','edOv','edDlg'];
