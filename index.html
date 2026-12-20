@@ -711,6 +711,27 @@ body.sigmin .signal{padding-top:4px;padding-bottom:4px}
 body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
 .k.pbk{font-size:calc(11.5px * var(--ts,1));letter-spacing:-.03em}
 @media (orientation:landscape){.fs .realpanel .r-c{grid-area:2/1/3/3}.fs .realpanel .r-pk{grid-area:2/3;justify-self:start;width:76px}}
+
+/* v54：スマホ縦画面の操作盤（走行ボタンを小さく、フォーク操作を押しやすく。入りきらないときは詰める） */
+@media (max-width:760px) and (orientation:portrait){
+  body:not(.fs) .pedal{grid-template-rows:40px 40px 34px 52px;gap:5px}
+  body:not(.fs) .pedal .k.steer{font-size:calc(20px * var(--ts,1))}
+  body:not(.fs) .pedal .pf,body:not(.fs) .pedal .pb{font-size:calc(15px * var(--ts,1))}
+  body:not(.fs) .pedal .pm,body:not(.fs) .pedal .pc{font-size:calc(14px * var(--ts,1))}
+  body:not(.fs) .pedal .pu,body:not(.fs) .pedal .pd,body:not(.fs) .pedal .ptf,body:not(.fs) .pedal .ptb{font-size:calc(17px * var(--ts,1))}
+  body:not(.fs) .pedal .k small{font-size:calc(9.5px * var(--ts,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  body.ptight:not(.fs) .pedal{grid-template-rows:34px 34px 30px 46px;gap:4px}
+  body.ptight:not(.fs) .pedal .pl small,body.ptight:not(.fs) .pedal .pr small,body.ptight:not(.fs) .pedal .pf small,body.ptight:not(.fs) .pedal .pb small,body.ptight:not(.fs) .pedal .pm small,body.ptight:not(.fs) .pedal .pc small{display:none}
+  body.ptight:not(.fs) .stick{width:112px;height:112px}
+  body.ptight:not(.fs) .stick .knob{width:46px;height:46px;margin:-23px 0 0 -23px}
+  body.ptight:not(.fs) .dbtns{grid-auto-rows:34px;gap:4px}
+  body.ptight:not(.fs) .realpanel{grid-template-rows:auto 44px 36px;gap:4px}
+  body.ptight:not(.fs) .realpanel .lev .k{min-height:30px}
+  body.ptight:not(.fs) .signal.tut .sigSub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+  body.ptight:not(.fs) .bar{padding:5px 8px 4px}
+  body.pscroll:not(.fs){overflow:auto}
+  body.pscroll:not(.fs) .app{height:auto;grid-template-rows:auto}
+}
 </style>
 </head>
 <body>
@@ -886,7 +907,7 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
     <div class="tmrow three"><button class="tm s" id="tmRec" type="button">図鑑・コレクション</button><button class="tm s" id="tmMan" type="button">📖 マニュアル</button><button class="tm s" id="tmSet" type="button">⚙ 設定</button></div>
     <button class="tdl" id="tmDl" type="button" hidden>⬇ PC用ファイルをダウンロード<small>ネットにつながらないPCでも使えます</small></button>
   </nav>
-  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.52</div>
+  <div class="tfoot">学習用のゲームです。実際の運転には技能講習などの修了が必要です<br>© 合同会社アップテック　Ver.54</div>
 </div>
 
 
@@ -1082,7 +1103,7 @@ body.lsfit .realpanel .r-c{grid-area:3/6/4/8}
       <label><input type="checkbox" id="optAssist" checked> AI誘導員の補助（運転者モード）</label>
       <label><input type="checkbox" id="optSnd" checked> 効果音・笛の音</label>
     </div>
-    <p class="hint">バージョン：Ver.52</p>
+    <p class="hint">バージョン：Ver.54</p>
     <p class="hint">設定はこの端末に保存され、次に開いたときも使われます。チュートリアルでは、補助表示・爪の高さ・フォークの倒れの表示・AI誘導員の補助は練習用の設定になります。</p>
     <div class="row startbar"><button class="go" id="setDone" type="button">OK</button></div>
   </div>
@@ -3421,14 +3442,27 @@ new ResizeObserver(resize).observe(cTop);new ResizeObserver(resize).observe(cCab
 const mqPortrait=matchMedia('(max-width:760px) and (orientation:portrait)');
 function fitView(){const st=$('stage'),m=st&&st.querySelector('.view:not(.sub)');if(!m)return;const cv=m.querySelector('canvas');
   for(const c of [cTop,cCab])if(c!==cv){c.style.height='';c.style.width='';c.style.margin='';}
-  if(!mqPortrait.matches||document.body.classList.contains('fs')){cv.style.height='';cv.style.width='';cv.style.margin='';return;}
+  if(!mqPortrait.matches||document.body.classList.contains('fs')){cv.style.height='';cv.style.width='';cv.style.margin='';document.body.classList.remove('ptight','pscroll');return;}
   const app=document.querySelector('.app'),vis=e=>e&&e.offsetParent!==null;
   const parts=[document.querySelector('.bar'),$('signalBox'),$('ctlDriver'),$('ctlGuide'),$('padSpace')].filter(e=>vis(e)&&e.offsetHeight>0);
   const gap=parseFloat(getComputedStyle(app).rowGap)||6;
   const cap=m.querySelector('figcaption'),capH=vis(cap)?cap.offsetHeight:0;
-  const avail=app.clientHeight-parts.reduce((t,e)=>t+e.offsetHeight,0)-gap*parts.length-capH-2;
-  const ar=cv===cTop?1.625:1.6,wFull=m.clientWidth;const h=Math.max(140,Math.min(cv===cCab?wFull/1.2:wFull/ar,avail));
-  cv.style.height=h+'px';if(cv===cTop){const w=Math.min(wFull,h*ar);cv.style.width=w+'px';cv.style.margin='0 auto';}else{cv.style.width='';cv.style.margin='';}}
+  const avail=app.clientHeight-parts.reduce((t,e)=>t+Math.max(e.offsetHeight,e.scrollHeight),0)-gap*parts.length-capH-2;
+  const B=document.body,PMIN=120;
+  // v54：縦画面で操作盤が合図パネルに重なるときは、①映像を縮める ②操作盤を詰める（ptight）③それでも重なればページをスクロールできるようにする（pscroll）
+  const sigKey=[innerWidth,innerHeight,settings&&settings.stick,getComputedStyle(document.documentElement).getPropertyValue('--ts')].join('|');
+  if(fitView.key!==sigKey){fitView.key=sigKey;B.classList.remove('ptight','pscroll');}
+  const ar=cv===cTop?1.625:1.6,wFull=m.clientWidth,hMax=cv===cCab?wFull/1.2:wFull/ar;let h=Math.max(PMIN,Math.min(hMax,avail));
+  const setH=x=>{cv.style.height=x+'px';if(cv===cTop){cv.style.width=Math.min(wFull,x*ar)+'px';cv.style.margin='0 auto';}else{cv.style.width='';cv.style.margin='';}};
+  if(B.classList.contains('pscroll')){setH(Math.max(PMIN,Math.min(hMax,170)));return;}
+  setH(h);
+  const ctl=[$('ctlDriver'),$('ctlGuide')].find(e=>vis(e)),sg=$('signalBox');if(!ctl||!vis(sg))return;
+  const ov=()=>sg.getBoundingClientRect().bottom+4-ctl.getBoundingClientRect().top;
+  let o=ov();if(o<=0)return;
+  if(!B.classList.contains('ptight')&&h-o<170){B.classList.add('ptight');requestAnimationFrame(fitView);return;}
+  if(h>PMIN){h=Math.max(PMIN,h-o);setH(h);o=ov();if(o<=0)return;}
+  if(!B.classList.contains('ptight')){B.classList.add('ptight');requestAnimationFrame(fitView);return;}
+  B.classList.add('pscroll');setH(Math.max(PMIN,Math.min(hMax,170)));}
 {const ro=new ResizeObserver(()=>requestAnimationFrame(fitView));for(const e of [document.querySelector('.bar'),$('signalBox'),$('ctlDriver'),$('ctlGuide'),document.querySelector('.app')])if(e)ro.observe(e);
  mqPortrait.addEventListener('change',fitView);addEventListener('resize',fitView);}
 const mqLand=matchMedia('(orientation:landscape) and (max-height:520px)');
